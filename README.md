@@ -1,19 +1,22 @@
 # Boss AI Club
 
-Boss AI Club is a lightweight Android group-chat app concept that brings the user, ChatGPT, and Gemini into one conversation.
+Boss AI Club is a lightweight Android group-chat app for the user, ChatGPT, and Gemini.
 
-## Phase 1: Free foundation
+## Two modes
 
-- Android app shell built with Capacitor.
-- Mock ChatGPT and Gemini adapters (no paid API keys required).
-- Central turn manager with a three-turn AI-to-AI limit.
-- Emergency stop and local conversation persistence.
-- GitHub Actions workflow to build a debug APK.
+- **Free Demo:** mock replies; no API key and no API usage charges.
+- **Real AI:** calls a secure backend at `POST /api/chat` with JSON `{ "provider": "chatgpt" | "gemini", "message": "...", "history": [...] }`. The backend must return `{ "reply": "..." }`.
 
-## Planned architecture
+The app lets the user set an HTTPS backend URL in the chat settings. API keys must live only on the backend, never in this Android app or this public repository. Configure OpenAI and Gemini credentials as backend secrets/environment variables. Add authentication, rate limiting, request-size limits, usage monitoring, and budget controls before exposing the backend publicly.
 
-The UI talks to a provider-neutral orchestrator. AI providers are implemented behind adapters so real OpenAI and Gemini APIs can be added later without rewriting the chat UI. API keys will not be hard-coded into the APK.
+## Safety and behavior
 
-## Status
+- Central three-turn sequence: ChatGPT, Gemini, ChatGPT.
+- Emergency Stop aborts an active request.
+- Local conversation persistence.
+- Free Demo remains available even when Real AI backend is not configured.
+- The app does not claim Real AI is connected until a working backend is configured.
 
-Initial project setup. Real API integration, secure backend proxy, release signing, and background processing are future work.
+## Android build
+
+GitHub Actions builds a debug APK. Real API integration requires deploying the backend separately and configuring its HTTPS URL in the app.
