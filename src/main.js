@@ -50,8 +50,10 @@ function render() {
           <label for="modeSelect">চ্যাট মোড</label>
           <select id="modeSelect"><option value="demo" ${settings.mode === 'demo' ? 'selected' : ''}>Free Demo · বিনামূল্যে</option><option value="real" ${settings.mode === 'real' ? 'selected' : ''}>Real AI · API ব্যবহার</option></select>
           <label for="backendUrl">নিরাপদ Backend URL</label>
-          <input id="backendUrl" type="url" value="${escapeHTML(settings.backendUrl)}" placeholder="https://your-secure-server.example">
-          <small>API Key এখানে লিখবেন না। Backend-এ OpenAI ও Gemini key নিরাপদে রাখতে হবে।</small>
+          <input id="backendUrl" type="url" value="${escapeHTML(settings.backendUrl)}" placeholder="https://your-worker.workers.dev">
+          <label for="accessToken">অ্যাপ অ্যাক্সেস টোকেন</label>
+          <input id="accessToken" type="password" autocomplete="off" value="${escapeHTML(settings.accessToken)}" placeholder="Backend APP_ACCESS_TOKEN">
+          <small>এখানে OpenAI/Gemini API Key নয়—শুধু Backend access token দিন। Provider API Key সার্ভারে থাকবে।</small>
           <button id="saveSettings" class="secondary">সেটিংস সংরক্ষণ</button>
         </div>
         <div id="messages" class="messages" aria-live="polite">${state.messages.map(messageHTML).join('')}</div>
@@ -84,7 +86,9 @@ function saveSettingsFromUI() {
   const mode = document.querySelector('#modeSelect').value;
   const backendUrl = document.querySelector('#backendUrl').value.trim().replace(/\/$/, '');
   if (backendUrl && !/^https:\/\//i.test(backendUrl)) { alert('Backend URL অবশ্যই https:// দিয়ে শুরু হতে হবে।'); return; }
-  const accessToken = document.querySelector('#accessToken').value.trim();\n  settings = { mode, backendUrl, accessToken };
+  const accessToken = document.querySelector('#accessToken').value.trim();
+  if (mode === 'real' && (!backendUrl || !accessToken)) { alert('Real AI চালাতে HTTPS Backend URL এবং অ্যাপ অ্যাক্সেস টোকেন দিন।'); return; }
+  settings = { mode, backendUrl, accessToken };
   saveSettings();
   render();
   setStatus(mode === 'real' ? 'Real AI mode নির্বাচিত' : 'Free Demo mode নির্বাচিত');
