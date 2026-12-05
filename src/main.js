@@ -21,9 +21,9 @@ function loadState() {
 function loadSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-    if (saved && ['demo', 'real'].includes(saved.mode)) return { mode: saved.mode, backendUrl: saved.backendUrl || '' };
+    if (saved && ['demo', 'real'].includes(saved.mode)) return { mode: saved.mode, backendUrl: saved.backendUrl || '', accessToken: saved.accessToken || '' };
   } catch {}
-  return { mode: 'demo', backendUrl: '' };
+  return { mode: 'demo', backendUrl: '', accessToken: '' };
 }
 function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
@@ -84,7 +84,7 @@ function saveSettingsFromUI() {
   const mode = document.querySelector('#modeSelect').value;
   const backendUrl = document.querySelector('#backendUrl').value.trim().replace(/\/$/, '');
   if (backendUrl && !/^https:\/\//i.test(backendUrl)) { alert('Backend URL অবশ্যই https:// দিয়ে শুরু হতে হবে।'); return; }
-  settings = { mode, backendUrl };
+  const accessToken = document.querySelector('#accessToken').value.trim();\n  settings = { mode, backendUrl, accessToken };
   saveSettings();
   render();
   setStatus(mode === 'real' ? 'Real AI mode নির্বাচিত' : 'Free Demo mode নির্বাচিত');
@@ -99,7 +99,7 @@ function delay(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 async function realReply(provider, prompt) {
   const response = await fetch(`${settings.backendUrl}/api/chat`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.accessToken}` },
     body: JSON.stringify({ provider, message: prompt, history: state.messages.slice(-20).map(m => ({ role: m.role, text: m.text })) }),
     signal: activeController.signal
   });
@@ -113,14 +113,14 @@ async function onSend(event) {
   const input = document.querySelector('#prompt');
   const text = input.value.trim();
   if (!text || busy) return;
-  if (settings.mode === 'real' && !settings.backendUrl) { addMessage('system', 'Real AI চালাতে আগে Settings-এ নিরাপদ HTTPS Backend URL দিন। আপাতত Free Demo নির্বাচন করতে পারেন।'); return; }
+  if (settings.mode === 'real' && (!settings.backendUrl || !settings.accessToken)) { addMessage('system', 'Real AI চালাতে Settings-এ HTTPS Backend URL ও অ্যাপ অ্যাক্সেস টোকেন দুটোই দিন।'); return; }
   input.value = '';
   addMessage('user', text);
   await runAutoDiscussion(text);
 }
 async function runAutoDiscussion(topic) {
   if (busy) return;
-  if (settings.mode === 'real' && !settings.backendUrl) { addMessage('system', 'Real AI চালু হয়নি: নিরাপদ Backend URL সেট করা নেই।'); return; }
+  if (settings.mode === 'real' && (!settings.backendUrl || !settings.accessToken)) { addMessage('system', 'Real AI চালু হয়নি: Backend URL ও access token সেট করা নেই।'); return; }
   busy = true; stopped = false; autoTurns = 0; activeController = new AbortController();
   render(); setStatus(settings.mode === 'real' ? 'Real AI উত্তর আসছে…' : 'Demo উত্তর তৈরি হচ্ছে…');
   const providers = ['chatgpt', 'gemini', 'chatgpt'];
