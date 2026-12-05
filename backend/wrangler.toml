@@ -1,7 +1,6 @@
 name = "boss-ai-club-api"
 main = "worker.js"
 compatibility_date = "2026-12-06"
-workers_dev = true
 
 [vars]
 APP_ALLOWED_ORIGINS = "https://localhost"
