@@ -20,3 +20,8 @@ The app lets the user set an HTTPS backend URL in the chat settings. API keys mu
 ## Android build
 
 GitHub Actions builds a debug APK. Real API integration requires deploying the backend separately and configuring its HTTPS URL in the app.
+
+
+## Secure backend
+
+A Cloudflare Worker implementation and deployment guide are in `backend/`. Provider API keys are server-side secrets. Real AI mode also requires a private app access token. Real API use can incur charges; Free Demo remains free.
